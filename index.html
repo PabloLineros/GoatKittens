@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GoatKittens 💥🐐</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080f0c; --surface:#0f1a14; --surface2:#162010;
+  --border:#1e3025; --red:#e63946; --accent:#52b788;
+  --accent2:#2d6a4f; --yellow:#ffd166; --blue:#118ab2;
+  --purple:#a29bfe; --text:#e8f5ee; --muted:#5a7a65;
+  --card-w:104px; --card-h:152px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden;}
+.screen{display:none;} .screen.active{display:flex;}
+button{cursor:pointer;}
+
+/* ── SHARED ── */
+.btn-primary{background:var(--accent);color:#080f0c;border:none;padding:12px 24px;border-radius:8px;font-family:'Bebas Neue',cursive;font-size:1.15rem;letter-spacing:2px;transition:transform .15s,filter .15s;}
+.btn-primary:hover{filter:brightness(1.15);transform:translateY(-2px);}
+.btn-primary:disabled{background:var(--surface2);color:var(--muted);cursor:not-allowed;transform:none;filter:none;}
+.btn-ghost{background:transparent;color:var(--accent);border:1px solid var(--accent2);padding:10px 20px;border-radius:8px;font-family:'Bebas Neue',cursive;font-size:1.05rem;letter-spacing:1px;transition:all .2s;}
+.btn-ghost:hover{background:rgba(82,183,136,.08);}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.6rem;}
+.page-title{font-family:'Bebas Neue',cursive;font-size:2rem;color:var(--accent);letter-spacing:3px;}
+
+/* ── LOBBY ── */
+#lobby{flex-direction:column;align-items:center;justify-content:center;min-height:100vh;gap:1.2rem;padding:2rem;background:radial-gradient(ellipse at 50% 30%,#0d2018 0%,#080f0c 65%);}
+.logo{font-family:'Bebas Neue',cursive;font-size:clamp(2.6rem,8vw,5.2rem);color:var(--accent);letter-spacing:3px;text-align:center;line-height:1;text-shadow:0 0 40px rgba(82,183,136,.3);}
+.logo-emoji{font-size:clamp(2rem,5vw,3.5rem);display:block;margin-bottom:.2rem;}
+.logo-sub{font-family:'Bebas Neue',cursive;font-size:clamp(.9rem,2.5vw,1.3rem);color:var(--muted);letter-spacing:5px;text-align:center;}
+.lobby-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.8rem;width:100%;max-width:380px;display:flex;flex-direction:column;gap:.9rem;}
+.lbl{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+.lobby-card input{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:11px 15px;border-radius:8px;font-size:1rem;font-family:inherit;outline:none;transition:border-color .2s;}
+.lobby-card input:focus{border-color:var(--accent);}
+.mode-row{display:flex;gap:.5rem;}
+.mode-btn{flex:1;padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--muted);font-family:'Bebas Neue',cursive;font-size:.92rem;letter-spacing:1px;transition:all .2s;}
+.mode-btn.active{border-color:var(--accent);color:var(--text);background:rgba(82,183,136,.1);}
+.status-msg{font-size:.82rem;color:var(--muted);text-align:center;min-height:1em;}
+.status-msg.ok{color:var(--accent);} .status-msg.err{color:var(--red);}
+.lobby-links{display:flex;gap:.7rem;justify-content:center;}
+.waiting-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.8rem;width:100%;max-width:370px;text-align:center;}
+.waiting-card h2{font-family:'Bebas Neue',cursive;font-size:1.7rem;color:var(--accent);letter-spacing:2px;margin-bottom:.6rem;}
+.ready-row{display:flex;flex-direction:column;gap:.4rem;margin:.7rem 0;}
+.ready-player{display:flex;align-items:center;justify-content:space-between;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:7px 13px;font-size:.83rem;}
+.spinner{width:26px;height:26px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin:.7rem auto;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+
+/* ── TUTORIAL ── */
+#tutorial,#rules,#feedbackScreen{flex-direction:column;align-items:center;justify-content:flex-start;min-height:100vh;padding:2rem;gap:1.2rem;background:radial-gradient(ellipse at 50% 0%,#0d2018,#080f0c 60%);}
+.back-btn{align-self:flex-start;background:transparent;border:none;color:var(--accent);font-size:.9rem;display:flex;align-items:center;gap:.3rem;padding:0;}
+.back-btn:hover{text-decoration:underline;}
+.tutorial-steps{display:flex;flex-direction:column;gap:1rem;width:100%;max-width:640px;}
+.step{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.2rem;display:flex;gap:1rem;align-items:flex-start;}
+.step-num{width:36px;height:36px;border-radius:50%;background:var(--accent2);color:var(--text);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',cursive;font-size:1.1rem;flex-shrink:0;}
+.step-content h3{font-size:1rem;font-weight:600;margin-bottom:.3rem;}
+.step-content p{font-size:.85rem;color:var(--muted);line-height:1.5;}
+.card-grid{display:flex;gap:.7rem;flex-wrap:wrap;justify-content:center;width:100%;max-width:640px;}
+.mini-card{background:var(--surface);border:2px solid var(--border);border-radius:8px;padding:.7rem;width:110px;text-align:center;display:flex;flex-direction:column;gap:.2rem;}
+.mini-card .me{font-size:1.6rem;}
+.mini-card .mn{font-family:'Bebas Neue',cursive;font-size:.78rem;letter-spacing:1px;}
+.mini-card .md{font-size:.62rem;color:var(--muted);line-height:1.3;}
+
+/* ── RULES ── */
+.rules-content{width:100%;max-width:640px;display:flex;flex-direction:column;gap:1rem;}
+.rule-block{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.2rem;}
+.rule-block h3{font-family:'Bebas Neue',cursive;font-size:1.1rem;color:var(--accent);letter-spacing:2px;margin-bottom:.6rem;}
+.rule-block ul{padding-left:1.2rem;display:flex;flex-direction:column;gap:.4rem;}
+.rule-block li{font-size:.85rem;color:var(--muted);line-height:1.5;}
+.rule-block li b{color:var(--text);}
+
+/* ── FEEDBACK ── */
+.feedback-form{width:100%;max-width:500px;display:flex;flex-direction:column;gap:1rem;}
+.star-row{display:flex;gap:.5rem;font-size:2rem;cursor:pointer;}
+.star{transition:transform .15s;} .star:hover,.star.lit{transform:scale(1.2);}
+.feedback-form textarea{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:12px;border-radius:8px;font-family:inherit;font-size:.9rem;resize:vertical;min-height:100px;outline:none;}
+.feedback-form textarea:focus{border-color:var(--accent);}
+.feedback-form select{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:10px;border-radius:8px;font-family:inherit;font-size:.9rem;outline:none;}
+.feedback-sent{text-align:center;display:none;}
+.feedback-sent .big{font-size:3rem;}
+
+/* Temporizador y Controles Rápidos */
+.timer-pill {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 9px;
+  font-family: 'Bebas Neue', cursive;
+  font-size: 1.05rem;
+  color: var(--accent);
+  letter-spacing: 1px;
+}
+.quick-cfg {
+  display: flex;
+  gap: 0.3rem;
+}
+.icon-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  padding: 4px 6px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background 0.2s, opacity 0.2s;
+}
+.icon-btn:hover { background: var(--surface2); }
+.icon-btn.off { opacity: 0.4; filter: grayscale(1); text-decoration: line-through; }
+
+/* ── GAME ── */
+#game{flex-direction:column;min-height:100vh;padding:.65rem;gap:.55rem;}
+.topbar{display:flex;align-items:center;gap:.7rem;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.5rem .9rem;}
+.topbar-logo{font-family:'Bebas Neue',cursive;font-size:1.1rem;color:var(--accent);letter-spacing:2px;flex-shrink:0;}
+.players-row{display:flex;gap:.4rem;flex:1;flex-wrap:wrap;}
+.p-badge{display:flex;align-items:center;gap:.35rem;background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:3px 11px 3px 7px;font-size:.77rem;transition:all .3s;}
+.p-badge.my-turn{border-color:var(--accent);color:var(--accent);box-shadow:0 0 8px rgba(82,183,136,.2);}
+.p-badge.cpu-turn{border-color:var(--purple);color:var(--purple);}
+.p-badge.dead{opacity:.25;text-decoration:line-through;}
+.p-avatar{width:20px;height:20px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:600;flex-shrink:0;overflow:hidden;}
+.p-avatar img{width:100%;height:100%;object-fit:cover;}
+.conn-pill{font-size:.7rem;color:var(--muted);display:flex;align-items:center;gap:.3rem;flex-shrink:0;}
+.cdot{width:6px;height:6px;border-radius:50%;background:var(--accent);}
+.cdot.off{background:var(--red);}
+.turn-banner{border-radius:8px;padding:.5rem 1rem;text-align:center;font-size:.83rem;background:var(--surface);border:1px solid var(--border);color:var(--muted);transition:all .3s;}
+.turn-banner.my-turn{border-color:var(--accent);color:var(--accent);background:rgba(82,183,136,.04);animation:pulse 1.8s infinite;}
+.turn-banner.cpu-turn{border-color:var(--purple);color:var(--purple);}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(82,183,136,.25)}50%{box-shadow:0 0 0 5px rgba(82,183,136,0)}}
+
+/* 3-col board */
+.board-3col{display:grid;grid-template-columns:200px 1fr 160px;gap:.6rem;flex:1;min-height:0;}
+.history-panel{background:var(--surface);border:1px solid var(--border);border-radius:10px;display:flex;flex-direction:column;overflow:hidden;}
+.panel-hdr{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;padding:.55rem .8rem;border-bottom:1px solid var(--border);flex-shrink:0;}
+.hlog-wrap{flex:1;overflow-y:auto;padding:.4rem .6rem;display:flex;flex-direction:column;gap:.22rem;}
+.hlog{font-size:.74rem;padding:2px 5px;border-radius:4px;line-height:1.45;animation:fadeIn .22s ease;}
+.hlog.info{color:var(--muted);} .hlog.action{color:var(--text);background:var(--surface2);} .hlog.danger{color:var(--red);background:rgba(230,57,70,.05);} .hlog.success{color:var(--accent);background:rgba(82,183,136,.05);} .hlog.turn{color:var(--accent);font-weight:600;} .hlog.cpu{color:var(--purple);background:rgba(162,155,254,.05);} .hlog.future{color:#74b9ff;background:rgba(116,185,255,.05);}
+@keyframes fadeIn{from{opacity:0;transform:translateX(-3px)}to{opacity:1;transform:none}}
+.hlog-wrap::-webkit-scrollbar{width:3px;}
+.hlog-wrap::-webkit-scrollbar-thumb{background:var(--border);}
+
+/* Arena (center) */
+.arena{display:flex;flex-direction:column;gap:.6rem;align-items:center;}
+.cpu-side{width:100%;background:var(--surface);border:1px solid rgba(162,155,254,.18);border-radius:10px;padding:.7rem;display:none;}
+.cpu-side.show{display:block;}
+.side-hdr{font-size:.7rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:.5rem;display:flex;align-items:center;gap:.5rem;}
+.cpu-cards-row{display:flex;gap:.3rem;flex-wrap:wrap;}
+.cpu-card-back{width:42px;height:60px;border-radius:6px;background:#0e1218;border:1.5px solid rgba(162,155,254,.15);display:flex;align-items:center;justify-content:center;font-size:.85rem;}
+.played-area{flex:1;width:100%;background:var(--surface2);border:1px dashed var(--border);border-radius:12px;display:flex;align-items:center;justify-content:center;gap:1rem;flex-wrap:wrap;padding:1rem;min-height:170px;position:relative;}
+.played-area-lbl{position:absolute;top:.5rem;left:.8rem;font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+.played-card{display:flex;flex-direction:column;align-items:center;gap:.25rem;}
+.pc-vis{width:var(--card-w);height:var(--card-h);border-radius:10px;border:2px solid var(--border);background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25rem;padding:.45rem;text-align:center;animation:cardDrop .3s ease;overflow:hidden;}
+.pc-vis img{width:100%;height:100%;object-fit:cover;border-radius:8px;}
+.pc-vis.has-img{padding:0;}
+.pc-vis .pce{font-size:1.9rem;} .pc-vis .pcn{font-family:'Bebas Neue',cursive;font-size:.77rem;letter-spacing:1px;}
+.pc-owner{font-size:.7rem;color:var(--muted);}
+@keyframes cardDrop{from{opacity:0;transform:translateY(-16px) scale(.88)}to{opacity:1;transform:none}}
+
+/* Piles panel */
+.piles-panel{display:flex;flex-direction:column;gap:.5rem;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.7rem;}
+.pile{width:var(--card-w);height:var(--card-h);border-radius:10px;border:2px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.28rem;background:var(--surface2);user-select:none;}
+.pile.draw-pile{cursor:pointer;background:#090f0c;border-color:#1a2e22;transition:transform .2s,border-color .2s,box-shadow .2s;}
+.pile.draw-pile:hover.can-draw{transform:translateY(-5px);border-color:var(--accent);box-shadow:0 8px 22px rgba(82,183,136,.2);}
+.pile-emoji{font-size:1.9rem;} .pile-count{font-family:'Bebas Neue',cursive;font-size:1.35rem;color:var(--accent);}
+.pile-label{font-size:.67rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+.cpu-thinking{display:none;align-items:center;gap:.4rem;background:rgba(162,155,254,.06);border:1px solid rgba(162,155,254,.2);border-radius:7px;padding:4px 9px;font-size:.72rem;color:var(--purple);margin-top:.3rem;}
+.cpu-thinking.show{display:flex;}
+.dots span{animation:blink 1.2s infinite;} .dots span:nth-child(2){animation-delay:.2s;} .dots span:nth-child(3){animation-delay:.4s;}
+@keyframes blink{0%,80%,100%{opacity:.15}40%{opacity:1}}
+
+/* Hand */
+.hand-wrap{background:var(--surface);border:1px solid var(--border);border-top:2px solid var(--accent2);border-radius:0 0 10px 10px;padding:.65rem;}
+.hand-title{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:.55rem;}
+.hand-cards{display:flex;gap:.42rem;flex-wrap:wrap;min-height:var(--card-h);align-items:flex-start;}
+.card{width:var(--card-w);height:var(--card-h);border-radius:10px;border:2px solid var(--border);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2rem;padding:.42rem;text-align:center;user-select:none;background:var(--surface2);transition:transform .18s,border-color .18s,box-shadow .18s;overflow:hidden;}
+.card:hover{transform:translateY(-9px) rotate(-1deg);}
+.card.selected{transform:translateY(-14px);box-shadow:0 10px 26px rgba(82,183,136,.3);border-color:var(--accent);}
+.card.disabled{opacity:.3;cursor:not-allowed;pointer-events:none;}
+.card img{width:100%;height:65%;object-fit:cover;border-radius:6px;}
+.card-emoji{font-size:1.85rem;} .card-name{font-family:'Bebas Neue',cursive;font-size:.77rem;letter-spacing:1px;line-height:1.2;} .card-desc{font-size:.57rem;color:var(--muted);line-height:1.3;}
+.card[data-type="EXPLODING_KITTEN"]{border-color:#e63946;background:#120305;}
+.card[data-type="DEFUSE"]{border-color:#52b788;background:#04120a;}
+.card[data-type="NOPE"]{border-color:#ff6b6b;background:#120707;}
+.card[data-type="SKIP"]{border-color:#118ab2;background:#040c12;}
+.card[data-type="ATTACK"]{border-color:#f4a261;background:#120904;}
+.card[data-type="SHUFFLE"]{border-color:#a29bfe;background:#0a0912;}
+.card[data-type="SEE_THE_FUTURE"]{border-color:#74b9ff;background:#040c16;}
+.card[data-type="FAVOR"]{border-color:#ffd166;background:#121004;}
+.card[data-type="CAT_TACO"]{border-color:#fd79a8;background:#120310;}
+.card[data-type="CAT_POTATO"]{border-color:#fdcb6e;background:#120f04;}
+.card[data-type="CAT_WATERMELON"]{border-color:#55efc4;background:#04120e;}
+.action-bar{display:flex;gap:.5rem;margin-top:.6rem;align-items:center;flex-wrap:wrap;}
+.btn-play{background:var(--accent);color:#080f0c;border:none;padding:8px 18px;border-radius:6px;font-family:'Bebas Neue',cursive;font-size:.98rem;letter-spacing:2px;transition:transform .15s,filter .15s;}
+.btn-play:hover{filter:brightness(1.1);transform:translateY(-2px);}
+.btn-play:disabled{background:var(--surface2);color:var(--muted);cursor:not-allowed;transform:none;}
+.btn-draw{background:transparent;color:var(--accent);border:1px solid var(--accent2);padding:8px 18px;border-radius:6px;font-family:'Bebas Neue',cursive;font-size:.98rem;letter-spacing:2px;transition:all .15s;}
+.btn-draw:hover{background:rgba(82,183,136,.07);transform:translateY(-2px);}
+.btn-draw:disabled{opacity:.3;cursor:not-allowed;transform:none;}
+.sel-info{font-size:.78rem;color:var(--muted);}
+.target-sel{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:7px 10px;border-radius:6px;font-family:inherit;font-size:.78rem;outline:none;}
+
+/* ── OVERLAYS ── */
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:1rem;z-index:200;}
+.overlay.show{display:flex;}
+.nope-banner{position:fixed;top:0;left:0;right:0;background:rgba(200,30,30,.95);color:#fff;text-align:center;padding:.75rem;font-family:'Bebas Neue',cursive;font-size:1.3rem;letter-spacing:3px;z-index:400;display:none;animation:slideDown .3s ease;}
+.nope-banner.show{display:block;}
+@keyframes slideDown{from{transform:translateY(-100%)}to{transform:none}}
+.nope-btn{background:#fff;color:var(--red);border:none;padding:3px 13px;border-radius:4px;font-family:'Bebas Neue',cursive;font-size:.92rem;margin-left:8px;}
+.ov-bg-dark{background:rgba(0,0,0,.92);}
+.ov-title{font-family:'Bebas Neue',cursive;font-size:1.9rem;letter-spacing:3px;}
+.future-row{display:flex;gap:.85rem;}
+.fcard{width:108px;height:158px;background:var(--surface2);border:2px solid #74b9ff;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;font-family:'Bebas Neue',cursive;font-size:.83rem;}
+.fcard .fe{font-size:2.1rem;}
+.insert-slider{width:250px;accent-color:var(--accent);}
+.insert-pos-val{font-family:'Bebas Neue',cursive;font-size:2rem;color:var(--accent);}
+.explode-big{font-family:'Bebas Neue',cursive;font-size:4.2rem;color:var(--red);letter-spacing:5px;text-shadow:0 0 50px rgba(230,57,70,.6);animation:shake .5s ease;}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-9px) rotate(-2deg)}75%{transform:translateX(9px) rotate(2deg)}}
+.winner-big{font-family:'Bebas Neue',cursive;font-size:3.8rem;color:var(--accent);letter-spacing:4px;text-shadow:0 0 40px rgba(82,183,136,.4);animation:winpulse 1s ease infinite alternate;}
+@keyframes winpulse{from{transform:scale(1)}to{transform:scale(1.04)}}
+
+
+/* CONFIG TOGGLE */
+.cfg-toggle{position:relative;width:46px;height:26px;flex-shrink:0;cursor:pointer;}
+.cfg-toggle input{opacity:0;width:0;height:0;position:absolute;}
+.cfg-track{position:absolute;inset:0;background:var(--border);border-radius:13px;transition:background .25s;}
+.cfg-track:before{content:'';position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:transform .25s;}
+.cfg-toggle input:checked ~ .cfg-track{background:var(--accent);}
+.cfg-toggle input:checked ~ .cfg-track:before{transform:translateX(20px);}
+
+/* ── CARD CUSTOMIZER ── */
+#cardCustomizer{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:500;padding:1.5rem;}
+#cardCustomizer.show{display:flex;}
+.customizer-box{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.5rem;width:100%;max-width:700px;max-height:90vh;overflow-y:auto;}
+.customizer-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.8rem;margin:1rem 0;}
+.cust-card{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:.8rem;text-align:center;cursor:pointer;transition:border-color .2s;position:relative;}
+.cust-card:hover{border-color:var(--accent);}
+.cust-card .ce{font-size:1.8rem;} .cust-card .cn{font-family:'Bebas Neue',cursive;font-size:.8rem;margin:.3rem 0;}
+.cust-card .cimg{width:100%;height:70px;object-fit:cover;border-radius:6px;margin-bottom:.3rem;}
+.cust-card .upload-hint{font-size:.65rem;color:var(--muted);}
+.cust-card input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;}
+.cust-clear{font-size:.65rem;color:var(--red);cursor:pointer;margin-top:.2rem;display:block;}
+</style>
+</head>
+<body>
+
+<!-- ══ LOBBY ══ -->
+<div id="lobby" class="screen active">
+  <div>
+    <div class="logo-emoji">💥🐐⚽</div>
+    <div class="logo">GOATKITTENS</div>
+  </div>
+  <div class="logo-sub">el juego de las cabras explosivas</div>
+
+  <div class="lobby-card">
+    <span class="lbl">Tu nombre</span>
+    <input id="playerName" type="text" placeholder="Ej: pablete" maxlength="20" autocomplete="off">
+    <span class="lbl">Modo de juego</span>
+    <div class="mode-row">
+      <button class="mode-btn active" onclick="setMode('cpu',this)">🐐 vs CPU</button>
+      <button class="mode-btn" onclick="setMode('multi',this)">👥 Multijugador</button>
+    </div>
+    <span class="lbl">Servidor WebSocket</span>
+    <input id="serverUrl" type="text" value="ws://localhost:3001">
+    <button class="btn-primary" id="connectBtn" onclick="connectToGame()">CONECTAR Y JUGAR</button>
+    <p id="lobbyStatus" class="status-msg">Asegúrate de que el servidor esté corriendo</p>
+  </div>
+
+  <div class="lobby-links">
+    <button class="btn-ghost" onclick="showScreen('tutorial')">📖 Tutorial</button>
+    <button class="btn-ghost" onclick="showScreen('rules')">📜 Reglas</button>
+    <button class="btn-ghost" onclick="showScreen('feedbackScreen')">💬 Feedback</button>
+    <button class="btn-ghost" onclick="openCustomizer()">🎨 Cartas</button>
+    <button class="btn-ghost" onclick="showScreen('config')">⚙️ Configuración</button>
+    <button class="btn-ghost" onclick="openAbout()">🐐 Acerca del Creador</button>
+  </div>
+
+  <div class="waiting-card" id="waitingRoom" style="display:none">
+    <h2>SALA DE ESPERA</h2>
+    <p style="color:var(--muted);font-size:.82rem" id="waitingMsg">Conectando...</p>
+    <div class="ready-row" id="readyRow"></div>
+    <div class="spinner" id="waitSpinner"></div>
+    <button class="btn-primary" onclick="sendReady()" id="readyBtn" style="margin-top:.4rem">✅ LISTO PARA JUGAR</button>
+    <p style="font-size:.7rem;color:var(--muted);margin-top:.4rem" id="waitingHint"></p>
+  </div>
+</div>
+
+<!-- ══ TUTORIAL ══ -->
+<div id="tutorial" class="screen">
+  <button class="back-btn" onclick="showScreen('lobby')">← Volver</button>
+  <div class="page-title">📖 TUTORIAL</div>
+  <div class="tutorial-steps">
+    <div class="step"><div class="step-num">1</div><div class="step-content"><h3>Objetivo del juego</h3><p>Sé el último jugador que no haya explotado. En tu turno puedes jugar cartas de tu mano para sobrevivir o atacar a otros. Al final de tu turno <b>debes robar</b> una carta del mazo.</p></div></div>
+    <div class="step"><div class="step-num">2</div><div class="step-content"><h3>El turno</h3><p>Puedes jugar <b>0 o más cartas</b> de tu mano en cualquier orden. Cuando decidas terminar, presiona <b>ROBAR</b>. Si robas un Exploding Pablete sin Defuse... 💥</p></div></div>
+    <div class="step"><div class="step-num">3</div><div class="step-content"><h3>Exploding Pablete + Defuse</h3><p>Si robas un 💥🐐 pero tienes un 🔧 Defuse, usas el defuse automáticamente y debes colocar el Exploding Pablete de vuelta en el mazo en la posición que elijas.</p></div></div>
+    <div class="step"><div class="step-num">4</div><div class="step-content"><h3>Nope (🚫)</h3><p>Puedes jugar un Nope en cualquier momento para cancelar la acción de otro jugador. ¡Incluso puedes nopear un Nope! Si el número de Nopes es impar, la acción es cancelada.</p></div></div>
+    <div class="step"><div class="step-num">5</div><div class="step-content"><h3>Vs CPU</h3><p>El agente CPU percibe el estado del juego y toma decisiones estratégicas: usa See the Future para espiar, nopea cartas peligrosas y elige dónde insertar el Exploding Pablete inteligentemente.</p></div></div>
+  </div>
+  <div style="font-family:'Bebas Neue',cursive;font-size:1.2rem;color:var(--accent);letter-spacing:2px;margin-top:.5rem">CARTAS DEL JUEGO</div>
+  <div class="card-grid" id="tutorialCards"></div>
+</div>
+
+<!-- ══ REGLAS ══ -->
+<div id="rules" class="screen">
+  <button class="back-btn" onclick="showScreen('lobby')">← Volver</button>
+  <div class="page-title">📜 REGLAS</div>
+  <div class="rules-content">
+    <div class="rule-block"><h3>PREPARACIÓN</h3><ul><li>Cada jugador recibe <b>7 cartas</b> + 1 <b>Defuse</b> al inicio.</li><li>El mazo tiene <b>(jugadores - 1)</b> Exploding Pabletes insertados y mezclados.</li><li>El orden de turnos es el orden de conexión al servidor.</li></ul></div>
+    <div class="rule-block"><h3>TURNO</h3><ul><li>Juega <b>0 o más cartas</b> de tu mano en el orden que quieras.</li><li><b>Debes robar 1 carta</b> al final de tu turno (a menos que uses Skip o Attack).</li><li>Puedes jugar <b>Nope</b> en el turno de cualquier jugador.</li></ul></div>
+    <div class="rule-block"><h3>EFECTOS DE CARTAS</h3><ul><li><b>Skip:</b> Termina tu turno sin robar.</li><li><b>Attack:</b> Termina tu turno y el siguiente jugador debe robar 2 veces.</li><li><b>See the Future:</b> Ves las 3 cartas del tope del mazo en secreto.</li><li><b>Shuffle:</b> Mezcla aleatoriamente el mazo.</li><li><b>Favor:</b> Un jugador de tu elección te da una carta de su mano.</li><li><b>Nope:</b> Cancela la acción de cualquier carta (excepto Exploding Pablete y Defuse).</li></ul></div>
+    <div class="rule-block"><h3>GANAR Y PERDER</h3><ul><li>Si robas un <b>Exploding Pablete</b> sin Defuse, eres eliminado.</li><li>El último jugador vivo <b>gana la partida</b>.</li><li>Los Defuse son de un solo uso. ¡Cuídalos!</li></ul></div>
+  </div>
+</div>
+
+<!-- ══ FEEDBACK ══ -->
+<div id="feedbackScreen" class="screen">
+  <button class="back-btn" onclick="showScreen('lobby')">← Volver</button>
+  <div class="page-title">💬 FEEDBACK</div>
+  <div class="feedback-form" id="feedbackForm">
+    <span class="lbl">¿Cómo calificarías el juego?</span>
+    <div class="star-row" id="starRow">
+      <span class="star" onclick="setStars(1)">⭐</span>
+      <span class="star" onclick="setStars(2)">⭐</span>
+      <span class="star" onclick="setStars(3)">⭐</span>
+      <span class="star" onclick="setStars(4)">⭐</span>
+      <span class="star" onclick="setStars(5)">⭐</span>
+    </div>
+    <span class="lbl">Categoría</span>
+    <select id="fbCategory">
+      <option>Gameplay</option><option>Diseño visual</option><option>IA del CPU</option><option>Rendimiento</option><option>Otro</option>
+    </select>
+    <span class="lbl">Tu comentario</span>
+    <textarea id="fbText" placeholder="Cuéntanos qué mejorarías, qué te gustó, qué falló..."></textarea>
+    <button class="btn-primary" onclick="submitFeedback()">ENVIAR FEEDBACK</button>
+  </div>
+  <div class="feedback-sent" id="feedbackSent">
+    <div class="big">✅</div>
+    <div style="font-family:'Bebas Neue',cursive;font-size:1.5rem;color:var(--accent);letter-spacing:2px">¡GRACIAS!</div>
+    <div style="color:var(--muted);font-size:.9rem;margin-top:.4rem">Tu feedback fue guardado localmente.</div>
+    <div style="margin-top:1rem;display:flex;flex-direction:column;gap:.5rem;font-size:.82rem;color:var(--muted);text-align:left;max-width:400px" id="fbHistory"></div>
+    <button class="btn-ghost" style="margin-top:1rem" onclick="showScreen('lobby')">Volver al lobby</button>
+  </div>
+</div>
+
+<!-- ══ GAME ══ -->
+
+<!-- ══ CONFIG ══ -->
+<div id="config" class="screen" style="flex-direction:column;align-items:center;justify-content:center;min-height:100vh;gap:1.2rem;padding:2rem;background:radial-gradient(ellipse at 50% 30%,#0d2018 0%,#080f0c 65%);">
+  <button class="back-btn" onclick="showScreen('lobby')">← Volver</button>
+  <div class="page-title">⚙️ CONFIGURACIÓN</div>
+
+  <div class="lobby-card" style="max-width:400px;gap:1.2rem">
+
+    <!-- Sonido -->
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <span style="font-size:.95rem">🔊 Música de fondo</span>
+      <label class="cfg-toggle">
+        <input type="checkbox" id="cfgMusic" checked onchange="toggleMusic(this.checked)">
+        <span class="cfg-track"></span>
+      </label>
+    </div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <span style="font-size:.95rem">🎵 Efectos de sonido</span>
+      <label class="cfg-toggle">
+        <input type="checkbox" id="cfgSfxChk" checked onchange="cfgSfxOn=this.checked">
+        <span class="cfg-track"></span>
+      </label>
+    </div>
+
+    <div style="height:1px;background:var(--border)"></div>
+
+    <!-- Tamaño de letra -->
+    <div style="display:flex;flex-direction:column;gap:.6rem">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:.95rem">🔤 Tamaño de texto</span>
+        <span id="fontSizeLabel" style="font-family:'Bebas Neue',cursive;color:var(--accent);font-size:1.1rem">100%</span>
+      </div>
+      <input type="range" id="fontSizeSlider" min="80" max="130" value="100" step="5"
+        style="width:100%;accent-color:var(--accent);cursor:pointer"
+        oninput="changeFontSize(this.value)">
+      <div style="display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted)">
+        <span>A pequeño</span><span>A grande</span>
+      </div>
+    </div>
+
+    <div style="height:1px;background:var(--border)"></div>
+
+    <button class="btn-ghost" onclick="resetConfig()">↺ Restaurar por defecto</button>
+  </div>
+</div>
+
+<div id="game" class="screen">
+
+  <div class="nope-banner" id="nopeBanner">
+    ⚡ CARTA JUGADA — ¿NOPEAR?
+    <button class="nope-btn" onclick="playNope()">🚫 NOPE!</button>
+    <span id="nopeTimer" style="font-size:.9rem;margin-left:6px"></span>
+  </div>
+
+  <div class="topbar">
+    <div class="topbar-logo">💥🐐</div>
+    <div class="players-row" id="playersRow"></div>
+    
+    <div class="timer-pill" id="gameTimer" style="display:none">⏱️ 00:00</div>
+    <div class="quick-cfg">
+      <button class="icon-btn" onclick="toggleQuickMusic()" id="btnQuickMusic" title="Activar/Desactivar Música">🎵</button>
+      <button class="icon-btn" onclick="toggleQuickSfx()" id="btnQuickSfx" title="Activar/Desactivar Sonidos">🔊</button>
+      <button class="icon-btn" onclick="cycleFontSize()" title="Cambiar tamaño de letra">🔠</button>
+    </div>
+
+    <div class="conn-pill"><span class="cdot" id="connDot"></span><span id="connStatus">--</span></div>
+    <button onclick="confirmSurrender()" style="background:transparent;border:1px solid rgba(230,57,70,.4);color:#e63946;padding:4px 12px;border-radius:6px;font-family:'Bebas Neue',cursive;font-size:.9rem;letter-spacing:1px;cursor:pointer;" title="Rendirse y volver al lobby">🏳️ Rendirse</button>
+  </div>
+
+  <div class="turn-banner" id="turnBanner">Esperando inicio...</div>
+
+  <div class="board-3col">
+    <div class="history-panel">
+      <div class="panel-hdr">📜 Historial</div>
+      <div class="hlog-wrap" id="historyLog"></div>
+    </div>
+
+    <div class="arena">
+      <div class="cpu-side" id="cpuSide">
+        <div class="side-hdr" style="color:var(--purple)">
+          🤖 CPU <span id="cpuCardCount" style="color:var(--muted)"></span>
+          <div class="cpu-thinking" id="cpuThinking">pensando<span class="dots"><span>.</span><span>.</span><span>.</span></span></div>
+        </div>
+        <div class="cpu-cards-row" id="cpuCards"></div>
+      </div>
+      <div class="played-area" id="playedArea">
+        <span class="played-area-lbl">mesa</span>
+        <span id="emptyMsg" style="color:var(--muted);font-size:.8rem">Sin cartas jugadas aún</span>
+      </div>
+    </div>
+
+    <div class="piles-panel">
+      <div class="pile draw-pile" id="deckPile" onclick="drawCard()">
+        <div class="pile-emoji">🎴</div>
+        <div class="pile-count" id="deckCount">??</div>
+      </div>
+      <div class="pile-label">MAZO</div>
+      <div class="pile" style="background:#07100a;opacity:.65">
+        <div class="pile-emoji">🗑️</div>
+        <div style="font-size:.68rem;color:var(--muted)" id="discardTop">vacío</div>
+      </div>
+      <div class="pile-label">DESCARTE</div>
+    </div>
+  </div>
+
+  <div class="hand-wrap">
+    <div class="hand-title">🃏 TU MANO</div>
+    <div class="hand-cards" id="handCards"></div>
+    <div class="action-bar">
+      <button class="btn-play" id="btnPlay" onclick="playCard()" disabled>JUGAR</button>
+      <button class="btn-draw" id="btnDraw" onclick="drawCard()" disabled>ROBAR</button>
+      <span class="sel-info" id="selInfo">Selecciona una carta</span>
+      <select class="target-sel" id="targetSelect" style="display:none"></select>
+    </div>
+  </div>
+</div>
+
+<!-- FUTURE overlay -->
+<div class="overlay ov-bg-dark" id="futureOverlay">
+  <div class="ov-title" style="color:#74b9ff">🔮 VES EL FUTURO</div>
+  <div class="future-row" id="futureCards"></div>
+  <button class="btn-primary" onclick="closeOv('futureOverlay')">CERRAR</button>
+</div>
+
+<!-- INSERT overlay -->
+<div class="overlay ov-bg-dark" id="insertOverlay">
+  <div class="ov-title" style="color:var(--accent)">😅 DEFUSADO</div>
+  <p style="color:var(--muted);font-size:.87rem">¿Dónde reinsertas el Exploding Pablete?</p>
+  <div class="insert-pos-val" id="insertPosVal">0</div>
+  <input type="range" class="insert-slider" id="insertSlider" min="0" max="20" value="0" oninput="updInsert(this.value)">
+  <p style="font-size:.78rem;color:var(--muted)" id="insertLabel">Tope — ¡peligroso!</p>
+  <button class="btn-primary" onclick="confirmInsert()">INSERTAR ACÁ</button>
+</div>
+
+<!-- EXPLODE overlay -->
+<div class="overlay ov-bg-dark" id="explodeOverlay">
+  <div class="explode-big">💥🐐 BOOM!</div>
+  <div style="color:var(--muted)" id="explodeMsg"></div>
+  <button class="btn-play" style="margin-top:.9rem" onclick="closeOv('explodeOverlay')">ok...</button>
+</div>
+
+<!-- WINNER overlay -->
+<div class="overlay ov-bg-dark" id="winnerOverlay">
+  <div style="font-size:4rem" id="winnerEmoji">🏆</div>
+  <div class="winner-big" id="winnerText">GANASTE</div>
+  <div style="color:var(--muted);font-size:.92rem;margin-top:.3rem" id="winnerSub"></div>
+  <button class="btn-primary" style="margin-top:.9rem" onclick="location.reload()">OTRA PARTIDA</button>
+</div>
+
+<!-- CARD CUSTOMIZER -->
+<div id="cardCustomizer">
+  <div class="customizer-box">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem">
+      <div class="page-title" style="font-size:1.5rem">🎨 PERSONALIZAR CARTAS</div>
+      <button class="btn-ghost" onclick="closeCustomizer()">✕ Cerrar</button>
+    </div>
+    <p style="font-size:.82rem;color:var(--muted);margin-bottom:.5rem">Haz clic en una carta para subir tu imagen personalizada (PNG/JPG). Se guarda localmente.</p>
+    <div class="customizer-grid" id="custGrid"></div>
+    <button class="btn-ghost" style="margin-top:.5rem;width:100%" onclick="clearAllImages()">🗑️ Borrar todas las imágenes</button>
+  </div>
+</div>
+<div class="overlay ov-bg-dark" id="aboutOverlay">
+  <div class="customizer-box" style="text-align: center; max-width: 450px; position: relative;">
+    <button class="btn-ghost" style="position: absolute; top: 1rem; right: 1rem; padding: 5px 10px;" onclick="closeAbout()">✕</button>
+    
+    <img src="foto_creador.jpeg" alt="El GOAT" style="width: 140px; height: 140px; object-fit: cover; border-radius: 50%; border: 3px solid var(--accent); margin-bottom: 1rem; box-shadow: 0 4px 15px rgba(82,183,136,0.3);">
+    
+    <div class="page-title" style="font-size: 1.8rem; margin-bottom: 0.5rem;">ACERCA DEL 🐐</div>
+    
+    <p style="color: var(--muted); font-size: 0.95rem; line-height: 1.5; margin-bottom: 1.8rem;">
+      Trabajo en Streat Burger, estudio en la UDD, soy hincha de la Universidad Católica, el más webeado de toda la clase y posiblemente del país, pero con fe y esperanza de pasar el ramo Taller de Ciencia de Redes/Sistemas Distribuidos.
+    </p>
+    
+    <h3 style="font-family: 'Bebas Neue', cursive; color: var(--accent); letter-spacing: 2px; margin-bottom: 0.8rem; font-size: 1.4rem;">PRÓXIMOS PASOS</h3>
+    <ul style="color: var(--text); font-size: 0.9rem; text-align: left; display: inline-block; margin: 0 auto; padding-left: 1.2rem;">
+      <li style="margin-bottom: 0.4rem;">Subirlo a AWS.</li>
+      <li style="margin-bottom: 0.4rem;">Que se pueda jugar entre todos.</li>
+      <li style="margin-bottom: 0.4rem;">Y con mucha fe, no dar el ramo de nuevo 🙏.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+/* ══ CARD DATA ══ */
+const CARDS={
+  EXPLODING_KITTEN:{e:'💥🐐',n:'Exploding\nPablete',d:'Sin Defuse = kaboom'},
+  DEFUSE:          {e:'🔧',  n:'Defuse',      d:'Defusa el Pablete'},
+  NOPE:            {e:'🚫',  n:'Nope',         d:'Cancela la acción'},
+  SKIP:            {e:'⏭️',  n:'Skip',          d:'Termina turno sin robar'},
+  ATTACK:          {e:'⚔️',  n:'Attack',        d:'Siguiente roba 2 veces'},
+  SHUFFLE:         {e:'🔀',  n:'Shuffle',       d:'Mezcla el mazo'},
+  SEE_THE_FUTURE:  {e:'🔮',  n:'See Future',    d:'Ve las 3 próximas'},
+  FAVOR:           {e:'🙏',  n:'Favor',         d:'Otro te da una carta'},
+  CAT_TACO:        {e:'🌮',  n:'Taco Cat',      d:'Carta de gato'},
+  CAT_POTATO:      {e:'🥔',  n:'Potato Cat',    d:'Carta de gato'},
+  CAT_WATERMELON:  {e:'🍉',  n:'Watermelon Cat',d:'Carta de gato'},
+};
+
+/* ══ STATE ══ */
+let ws=null, myName='', gameMode='cpu';
+let myHand=[], selectedCard=null, currentTurn='', isMyTurn=false;
+let alivePlayers=[], deckSize=0, insertDeckSize=10, cpuHandCount=0;
+let nopeTimer=null, playedCards=[], fbStars=0;
+let cardImages={}; /* cardType -> dataURL */
+
+/* ══ AUDIO ══ */
+let audioCtx=null;
+function getAudio(){
+  if(!audioCtx) audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+  return audioCtx;
+}
+function playTone(freq,dur,type='sine',vol=.18){
+  try{
+    const ctx=getAudio(),o=ctx.createOscillator(),g=ctx.createGain();
+    o.connect(g);g.connect(ctx.destination);
+    o.type=type;o.frequency.setValueAtTime(freq,ctx.currentTime);
+    g.gain.setValueAtTime(vol,ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+dur);
+    o.start();o.stop(ctx.currentTime+dur);
+  }catch(e){}
+}
+function sfx(name){
+  if(!cfgSfxOn) return;
+  switch(name){
+    case 'play':    playTone(440,.12,'square',.12);break;
+    case 'draw':    playTone(330,.15,'sine',.14);setTimeout(()=>playTone(440,.1,'sine',.1),80);break;
+    case 'nope':    playTone(200,.08,'sawtooth',.2);setTimeout(()=>playTone(150,.15,'sawtooth',.2),80);break;
+    case 'explode': [80,60,40].forEach((f,i)=>setTimeout(()=>playTone(f,.4,'sawtooth',.3),i*100));break;
+    case 'win':     [523,659,784,1047].forEach((f,i)=>setTimeout(()=>playTone(f,.25,'sine',.2),i*180));break;
+    case 'turn':    playTone(660,.1,'sine',.12);break;
+    case 'defuse':  [392,494,587].forEach((f,i)=>setTimeout(()=>playTone(f,.18,'sine',.15),i*120));break;
+  }
+}
+
+/* Música de fondo (loop simple procedural) */
+let bgInterval=null;
+const bgMelody=[261,294,330,349,392,349,330,294];
+let bgNote=0;
+function startBgMusic(){
+  if(bgInterval)return;
+  bgInterval=setInterval(()=>{
+    playTone(bgMelody[bgNote%bgMelody.length],.25,'sine',.04);
+    bgNote++;
+  },600);
+}
+function stopBgMusic(){clearInterval(bgInterval);bgInterval=null;}
+
+
+/* ══ CARD CUSTOMIZER ══ */
+function openCustomizer(){
+  const grid=document.getElementById('custGrid');grid.innerHTML='';
+  Object.entries(CARDS).forEach(([type,info])=>{
+    const div=document.createElement('div');div.className='cust-card';
+    const img=cardImages[type];
+    div.innerHTML=`
+      ${img?`<img class="cimg" src="${img}">`:`<div class="ce">${info.e}</div>`}
+      <div class="cn">${info.n}</div>
+      <div class="upload-hint">📁 subir imagen</div>
+      ${img?`<span class="cust-clear" onclick="clearCardImg('${type}',event)">✕ quitar</span>`:''}
+      <input type="file" accept="image/*" onchange="setCardImg('${type}',this)">`;
+    grid.appendChild(div);
+  });
+  document.getElementById('cardCustomizer').classList.add('show');
+}
+function setCardImg(type,input){
+  const file=input.files[0];if(!file)return;
+  const r=new FileReader();
+  r.onload=e=>{cardImages[type]=e.target.result;localStorage.setItem('gk_card_'+type,e.target.result);openCustomizer();};
+  r.readAsDataURL(file);
+}
+function clearCardImg(type,e){e.stopPropagation();delete cardImages[type];localStorage.removeItem('gk_card_'+type);openCustomizer();}
+function clearAllImages(){Object.keys(CARDS).forEach(k=>{delete cardImages[k];localStorage.removeItem('gk_card_'+k);});openCustomizer();}
+function closeCustomizer(){document.getElementById('cardCustomizer').classList.remove('show');}
+
+/* ══ TUTORIAL CARD GRID ══ */
+function buildTutorialCards(){
+  const g=document.getElementById('tutorialCards');g.innerHTML='';
+  Object.entries(CARDS).forEach(([type,info])=>{
+    const d=document.createElement('div');d.className='mini-card';
+    d.dataset.type=type;
+    d.innerHTML=`<div class="me">${info.e}</div><div class="mn">${info.n}</div><div class="md">${info.d}</div>`;
+    g.appendChild(d);
+  });
+}
+
+/* ══ SCREEN ROUTER ══ */
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id==='tutorial')buildTutorialCards();
+  if(id==='feedbackScreen')loadFbHistory();
+}
+
+/* ══ MODE ══ */
+function setMode(m,btn){
+  gameMode=m;
+  document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('waitingHint').textContent=
+    m==='cpu'?'Servidor iniciado con: ./server 8080 --cpu'
+             :'Todos deben presionar LISTO para iniciar';
+}
+
+/* ══ CONNECTION ══ */
+function connectToGame(){
+  myName=document.getElementById('playerName').value.trim();
+  const url=document.getElementById('serverUrl').value.trim();
+  if(!myName){setStatus('Ingresa tu nombre primero','err');return;}
+  setStatus('Conectando...','');
+  document.getElementById('connectBtn').disabled=true;
+  try{ws=new WebSocket(url);}
+  catch(e){setStatus('URL inválida','err');document.getElementById('connectBtn').disabled=false;return;}
+
+  ws.onopen=()=>{
+    setStatus('¡Conectado!','ok');
+    document.getElementById('waitingRoom').style.display='block';
+    document.getElementById('connDot').classList.remove('off');
+    document.getElementById('connStatus').textContent='online';
+    send('JOIN', myName, 'mode=' + gameMode);
+    if(gameMode==='cpu'){
+      document.getElementById('readyBtn').style.display='none';
+      document.getElementById('waitingMsg').textContent='Iniciando partida vs CPU...';
+      setTimeout(()=>send('READY',myName,''),350);
+    } else {
+      document.getElementById('waitingMsg').textContent='Esperando jugadores...';
+      document.getElementById('waitingHint').textContent='Todos deben presionar LISTO';
+    }
+  };
+  ws.onmessage=e=>handleMsg(e.data);
+  ws.onclose=()=>{document.getElementById('connDot').classList.add('off');document.getElementById('connStatus').textContent='offline';};
+  ws.onerror=()=>{setStatus('Error — ¿está corriendo proxy.js?','err');document.getElementById('connectBtn').disabled=false;};
+}
+function send(t,p,d){if(ws&&ws.readyState===WebSocket.OPEN)ws.send(`${t}|${p}|${d}`);}
+function sendReady(){send('READY',myName,'');document.getElementById('readyBtn').disabled=true;document.getElementById('readyBtn').textContent='Esperando a los demás...';}
+
+/* ══ MESSAGE HANDLER ══ */
+function handleMsg(raw){
+  const parts=raw.split('|');
+  const type=parts[0]||'',player=parts[1]||'',data=parts.slice(2).join('|')||'';
+  switch(type){
+    case 'WELCOME':{
+      log(`Bienvenido, <b>${myName}</b>!`,'success');
+      startBgMusic();
+      break;
+    }
+    case 'READY_STATUS':{
+      const m=parseKV(data);
+      const rdy=parseInt(m.ready||0),tot=parseInt(m.total||1);
+      document.getElementById('waitingMsg').textContent=`Listos: ${rdy}/${tot}`;
+      updateReadyRow(rdy,tot);break;
+    }
+    case 'GAME_START':
+      showScreen('game');
+      log('🎮 ¡La partida comenzó!','success');
+      if(gameMode==='cpu')document.getElementById('cpuSide').classList.add('show');
+      sfx('turn');
+      startGameTimer();
+      break;
+    case 'HAND':
+      myHand=data?data.split(','):[];renderHand();break;
+    case 'TURN':
+      currentTurn=player;isMyTurn=(player===myName);
+      const isCT=isCpu(player);
+      updateTurnBanner(isCT);updateButtons();updateBadges();
+      if(isCT){showCpuThink(true);log(`🤖 Turno del CPU`,'cpu');}
+      else{showCpuThink(false);if(isMyTurn){log(`⭐ ¡Tu turno!`,'turn');sfx('turn');}}
+      break;
+    case 'STATE': parseState(data);break;
+    case 'CARD_PLAYED':{
+      const ci=isCpu(player);showCpuThink(false);
+      const ct=data.replace('card=','').split(',')[0];
+      addPlayedCard(player,ct);sfx('play');
+      if(ci)log(`🤖 CPU jugó <b>${ct}</b>`,'cpu');
+      else log(`🎴 <b>${player}</b> jugó <b>${ct}</b>`,'action');
+      break;
+    }
+    case 'DREW_CARD':
+      if(data.includes('HIDDEN')){
+        if(isCpu(player)){cpuHandCount++;renderCpuHand();log(`🤖 CPU robó una carta`,'cpu');}
+        else log(`${player} robó una carta`,'info');
+      } else {
+        const c=data.replace('card=','');
+        sfx('draw');log(`🎲 Robaste: ${CARDS[c]?.e||'🃏'} ${c}`,'action');
+      }break;
+    case 'FUTURE': sfx('play');showFuture(data);break;
+    case 'EXPLODED':
+      showCpuThink(false);sfx('explode');showExplode(player);
+      if(isCpu(player)){log(`💥 ¡CPU EXPLOTÓ!`,'success');cpuHandCount=0;renderCpuHand();}
+      else log(`💥 ¡<b>${player}</b> EXPLOTÓ!`,'danger');
+      break;
+    case 'DEFUSED':
+      sfx('defuse');
+      if(isCpu(player))log(`😅 CPU defusó el Pablete`,'cpu');
+      else log(`😅 <b>${player}</b> defusó el Pablete`,'success');
+      break;
+    case 'INSERT_POS':{const m=data.match(/deck_size=(\d+)/);insertDeckSize=m?parseInt(m[1]):10;showInsert();break;}
+    case 'FAVOR_REQ': log(`🙏 <b>${player}</b> te pide una carta`,'action');break;
+    case 'NOPE_WIN': sfx('nope');showNopeBanner(data);log(`🚫 Ventana de NOPE`,'action');break;
+    case 'NOPED': sfx('nope');hideNopeBanner();log(`🚫 ¡Acción nopeada!`,'danger');break;
+    case 'WINNER':
+      showCpuThink(false);stopBgMusic();stopGameTimer();
+      const iWon=(player===myName);
+      sfx(iWon?'win':'explode');
+      showWinner(player);break;
+    case 'ERROR': log(`❌ ${data}`,'danger');break;
+    default: if(type&&type!=='READY_STATUS')log(`[${type}] ${data}`,'info');
+  }
+}
+
+function parseKV(data){return Object.fromEntries(data.split(',').filter(s=>s.includes('=')).map(s=>s.split('=')));}
+
+function parseState(data){
+  const p=parseKV(data);
+  if(p.deck){deckSize=parseInt(p.deck);document.getElementById('deckCount').textContent=deckSize;}
+  if(p.alive){alivePlayers=p.alive.split(':');updateBadges();populateTarget();}
+  if(p.turn)currentTurn=p.turn;
+  if(p.cpu_stole)log(`🤖 CPU te robó: ${CARDS[p.cpu_stole]?.e||'🃏'} ${p.cpu_stole}`,'cpu');
+}
+
+/* ══ READY ROW ══ */
+function updateReadyRow(rdy,tot){
+  const row=document.getElementById('readyRow');row.innerHTML='';
+  for(let i=0;i<tot;i++){
+    const d=document.createElement('div');d.className='ready-player';
+    d.innerHTML=`<span>Jugador ${i+1}</span><span>${i<rdy?'✅':'⏳'}</span>`;
+    row.appendChild(d);
+  }
+}
+
+/* ══ RENDER ══ */
+function renderHand(){
+  const c=document.getElementById('handCards');c.innerHTML='';selectedCard=null;updPlayBtn();
+  myHand.forEach(type=>{
+    const info=CARDS[type]||{e:'❓',n:type,d:''};
+    const div=document.createElement('div');div.className='card';div.dataset.type=type;
+    const img=cardImages[type];
+    if(img) div.innerHTML=`<img src="${img}" alt="${info.n}"><div class="card-name">${info.n}</div>`;
+    else div.innerHTML=`<div class="card-emoji">${info.e}</div><div class="card-name">${info.n}</div><div class="card-desc">${info.d}</div>`;
+    div.onclick=()=>selectCard(div,type);
+    c.appendChild(div);
+  });
+}
+
+function renderCpuHand(){
+  const c=document.getElementById('cpuCards');c.innerHTML='';
+  for(let i=0;i<cpuHandCount;i++){const d=document.createElement('div');d.className='cpu-card-back';d.textContent='🂠';c.appendChild(d);}
+  document.getElementById('cpuCardCount').textContent=`(${cpuHandCount} cartas)`;
+}
+
+function addPlayedCard(owner,cardType){
+  playedCards.push({owner,cardType});
+  if(playedCards.length>4)playedCards=playedCards.slice(-4);
+  renderPlayed();
+}
+
+function renderPlayed(){
+  const area=document.getElementById('playedArea');
+  document.getElementById('emptyMsg').style.display=playedCards.length?'none':'block';
+  area.querySelectorAll('.played-card').forEach(c=>c.remove());
+  playedCards.forEach(({owner,cardType})=>{
+    const info=CARDS[cardType]||{e:'🃏',n:cardType};
+    const wrap=document.createElement('div');wrap.className='played-card';
+    const vis=document.createElement('div');vis.className='pc-vis';
+    vis.style.borderColor=CARD_COLOR[cardType]||'#444';
+    vis.style.background=CARD_BG[cardType]||'var(--surface2)';
+    const img=cardImages[cardType];
+    if(img){vis.classList.add('has-img');vis.innerHTML=`<img src="${img}">`;}
+    else vis.innerHTML=`<div class="pce">${info.e}</div><div class="pcn">${info.n}</div>`;
+    const lbl=document.createElement('div');lbl.className='pc-owner';lbl.textContent=isCpu(owner)?'🤖 CPU':owner;
+    wrap.appendChild(vis);wrap.appendChild(lbl);area.appendChild(wrap);
+  });
+}
+
+const CARD_COLOR={EXPLODING_KITTEN:'#e63946',DEFUSE:'#52b788',NOPE:'#ff6b6b',SKIP:'#118ab2',ATTACK:'#f4a261',SHUFFLE:'#a29bfe',SEE_THE_FUTURE:'#74b9ff',FAVOR:'#ffd166',CAT_TACO:'#fd79a8',CAT_POTATO:'#fdcb6e',CAT_WATERMELON:'#55efc4'};
+const CARD_BG={EXPLODING_KITTEN:'#120305',DEFUSE:'#04120a',NOPE:'#120707',SKIP:'#040c12',ATTACK:'#120904',SHUFFLE:'#0a0912',SEE_THE_FUTURE:'#040c16',FAVOR:'#121004',CAT_TACO:'#120310',CAT_POTATO:'#120f04',CAT_WATERMELON:'#04120e'};
+
+function updateBadges(){
+  const row=document.getElementById('playersRow');row.innerHTML='';
+  alivePlayers.forEach(name=>{
+    const ci=isCpu(name),act=(name===currentTurn);
+    const b=document.createElement('div');
+    b.className='p-badge'+(act&&ci?' cpu-turn':act?' my-turn':'');
+    const avHtml=ci?'🤖':name.substring(0,2).toUpperCase();
+    b.innerHTML=`<div class="p-avatar">${avHtml}</div>${name}`;
+    row.appendChild(b);
+  });
+}
+
+function populateTarget(){
+  const sel=document.getElementById('targetSelect');sel.innerHTML='<option value="">— jugador —</option>';
+  alivePlayers.filter(n=>n!==myName).forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;sel.appendChild(o);});
+}
+
+function updateTurnBanner(ci){
+  const b=document.getElementById('turnBanner');
+  if(isMyTurn){b.className='turn-banner my-turn';b.textContent='⭐ TU TURNO — juega o roba';}
+  else if(ci){b.className='turn-banner cpu-turn';b.textContent='🤖 Turno del CPU...';}
+  else{b.className='turn-banner';b.textContent=`Turno de ${currentTurn}...`;}
+}
+function showCpuThink(s){const el=document.getElementById('cpuThinking');if(s)el.classList.add('show');else el.classList.remove('show');}
+function updateButtons(){
+  document.getElementById('btnDraw').disabled=!isMyTurn;updPlayBtn();
+  const pile=document.getElementById('deckPile');
+  if(isMyTurn)pile.classList.add('can-draw');else pile.classList.remove('can-draw');
+}
+function updPlayBtn(){document.getElementById('btnPlay').disabled=!selectedCard||!isMyTurn;}
+
+/* ══ CARD SELECTION ══ */
+function selectCard(el,type){
+  if(!isMyTurn&&type!=='NOPE')return;
+  document.querySelectorAll('.card.selected').forEach(c=>c.classList.remove('selected'));
+  if(selectedCard===type){selectedCard=null;document.getElementById('targetSelect').style.display='none';document.getElementById('selInfo').textContent='Selecciona una carta';updPlayBtn();return;}
+  el.classList.add('selected');selectedCard=type;
+  document.getElementById('targetSelect').style.display=type==='FAVOR'?'block':'none';
+  document.getElementById('selInfo').textContent=`Seleccionada: ${CARDS[type]?.n||type}`;
+  updPlayBtn();
+}
+
+/* ══ ACTIONS ══ */
+function playCard(){
+  if(!selectedCard||!isMyTurn)return;
+  if(selectedCard==='FAVOR'){
+    const t=document.getElementById('targetSelect').value;
+    if(!t){log('Selecciona un jugador para el favor','danger');return;}
+    send('PLAY',myName,`card=FAVOR,target=${t}`);
+  } else send('PLAY',myName,`card=${selectedCard}`);
+  selectedCard=null;
+  document.querySelectorAll('.card.selected').forEach(c=>c.classList.remove('selected'));
+  document.getElementById('targetSelect').style.display='none';
+  document.getElementById('selInfo').textContent='Selecciona una carta';
+  updPlayBtn();
+}
+function drawCard(){if(!isMyTurn)return;send('DRAW',myName,'');}
+function playNope(){send('PLAY',myName,'card=NOPE');hideNopeBanner();log('Jugaste 🚫 NOPE','action');sfx('nope');}
+
+/* ══ OVERLAYS ══ */
+function showFuture(data){
+  const cards=data.split(','),c=document.getElementById('futureCards');c.innerHTML='';
+  cards.forEach((ct,i)=>{
+    const info=CARDS[ct]||{e:'❓',n:ct};
+    const d=document.createElement('div');d.className='fcard';
+    d.innerHTML=`<div class="fe">${info.e}</div><div>${info.n}</div><div style="font-size:.63rem;color:var(--muted)">#${i+1}</div>`;
+    c.appendChild(d);
+  });
+  document.getElementById('futureOverlay').classList.add('show');
+  log(`🔮 Viste el futuro: ${cards.map(c=>CARDS[c]?.e||c).join(' ')}`,'future');
+}
+function showInsert(){
+  const sl=document.getElementById('insertSlider');sl.max=insertDeckSize;sl.value=0;updInsert(0);
+  document.getElementById('insertOverlay').classList.add('show');
+}
+function updInsert(v){
+  document.getElementById('insertPosVal').textContent=v;
+  const max=parseInt(document.getElementById('insertSlider').max);
+  document.getElementById('insertLabel').textContent=v==0?'Tope — ¡peligroso!':v>=max?'Fondo — seguro':`Posición ${v}/${max}`;
+}
+function confirmInsert(){
+  send('INSERT',myName,`pos=${document.getElementById('insertSlider').value}`);
+  closeOv('insertOverlay');
+  log(`Insertaste el Pablete en posición ${document.getElementById('insertSlider').value}`,'success');
+}
+function showExplode(player){
+  document.getElementById('explodeMsg').textContent=player===myName?'¡TÚ EXPLOTASTE! 💀':`${player} explotó 💀`;
+  document.getElementById('explodeOverlay').classList.add('show');
+}
+function showWinner(player){
+  const isMe=(player===myName),ci=isCpu(player);
+  document.getElementById('winnerEmoji').textContent=isMe?'🏆':ci?'🤖':'🥇';
+  document.getElementById('winnerText').textContent=isMe?'¡GANASTE!':ci?'GANÓ EL CPU':`${player} GANÓ`;
+  document.getElementById('winnerSub').textContent=isMe?'¡Sobreviviste al Exploding Pablete! 🐐⚽':ci?'La IA te venció esta vez...':'Mejor suerte la próxima';
+  document.getElementById('winnerOverlay').classList.add('show');
+}
+function showNopeBanner(data){
+  document.getElementById('nopeBanner').classList.add('show');
+  let s=5;document.getElementById('nopeTimer').textContent=`(${s}s)`;
+  if(nopeTimer)clearInterval(nopeTimer);
+  nopeTimer=setInterval(()=>{s--;document.getElementById('nopeTimer').textContent=s>0?`(${s}s)`:'';if(s<=0){clearInterval(nopeTimer);hideNopeBanner();}},1000);
+}
+function hideNopeBanner(){document.getElementById('nopeBanner').classList.remove('show');if(nopeTimer){clearInterval(nopeTimer);nopeTimer=null;}}
+function closeOv(id){document.getElementById(id).classList.remove('show');}
+
+/* ══ FEEDBACK ══ */
+function setStars(n){
+  fbStars=n;
+  document.querySelectorAll('.star').forEach((s,i)=>{s.classList.toggle('lit',i<n);s.textContent=i<n?'⭐':'☆';});
+}
+function submitFeedback(){
+  const text=document.getElementById('fbText').value.trim();
+  const cat=document.getElementById('fbCategory').value;
+  if(!fbStars){alert('Selecciona una calificación');return;}
+  const fb={stars:fbStars,cat,text,date:new Date().toLocaleDateString('es-CL'),name:localStorage.getItem('gk_name')||'Anónimo'};
+  const all=JSON.parse(localStorage.getItem('gk_feedback')||'[]');
+  all.push(fb);localStorage.setItem('gk_feedback',JSON.stringify(all));
+  document.getElementById('feedbackForm').style.display='none';
+  document.getElementById('feedbackSent').style.display='block';
+  loadFbHistory();
+}
+function loadFbHistory(){
+  const all=JSON.parse(localStorage.getItem('gk_feedback')||'[]');
+  const el=document.getElementById('fbHistory');if(!el)return;
+  el.innerHTML=all.length?'<b style="color:var(--text)">Feedbacks guardados:</b>':'';
+  all.slice(-5).reverse().forEach(f=>{
+    const d=document.createElement('div');d.style.cssText='background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:6px 10px;margin-top:4px;';
+    d.innerHTML=`<b>${'⭐'.repeat(f.stars)}</b> [${f.cat}] — ${f.text||'(sin comentario)'} <span style="color:var(--muted)">${f.date}</span>`;
+    el.appendChild(d);
+  });
+}
+
+/* ══ UTILS ══ */
+function isCpu(name){return name==='CPU'||name==='cpu';}
+function log(msg,cls='info'){
+  const d=document.createElement('div');d.className=`hlog ${cls}`;d.innerHTML=msg;
+  const l=document.getElementById('historyLog');l.appendChild(d);l.scrollTop=l.scrollHeight;
+}
+function setStatus(msg,cls){const el=document.getElementById('lobbyStatus');el.textContent=msg;el.className='status-msg'+(cls?' '+cls:'');}
+
+document.getElementById('playerName').addEventListener('keydown',e=>{if(e.key==='Enter')connectToGame();});
+
+/* ══ CONFIG ══ */
+let cfgSfxOn = true;
+
+function toggleMusic(on){
+  if(on) startBgMusic(); else stopBgMusic();
+}
+
+function changeFontSize(val){
+  document.documentElement.style.fontSize = val + '%';
+  document.getElementById('fontSizeLabel').textContent = val + '%';
+  localStorage.setItem('gk_fs', val);
+}
+
+function resetConfig(){
+  document.documentElement.style.fontSize = '100%';
+  document.getElementById('fontSizeLabel').textContent = '100%';
+  document.getElementById('fontSizeSlider').value = 100;
+  document.getElementById('cfgMusic').checked = true;
+  document.getElementById('cfgSfxChk').checked = true;
+  cfgSfxOn = true;
+  startBgMusic();
+  localStorage.removeItem('gk_fs');
+}
+
+function loadConfig(){
+  const fs = localStorage.getItem('gk_fs');
+  if(fs){
+    document.documentElement.style.fontSize = fs + '%';
+    const sl = document.getElementById('fontSizeSlider');
+    const lb = document.getElementById('fontSizeLabel');
+    if(sl) sl.value = fs;
+    if(lb) lb.textContent = fs + '%';
+  }
+  /* load card images */
+  Object.keys(CARDS).forEach(k=>{
+    const img = localStorage.getItem('gk_card_'+k);
+    if(img) cardImages[k] = img;
+  });
+}
+
+/* ══ GAME TIMER & QUICK CONFIG ══ */
+let gameStartTime = 0;
+let gameTimerInterval = null;
+
+function startGameTimer() {
+  gameStartTime = Date.now();
+  document.getElementById('gameTimer').style.display = 'block';
+  if(gameTimerInterval) clearInterval(gameTimerInterval);
+  
+  gameTimerInterval = setInterval(() => {
+    let diff = Math.floor((Date.now() - gameStartTime) / 1000);
+    let m = String(Math.floor(diff / 60)).padStart(2, '0');
+    let s = String(diff % 60).padStart(2, '0');
+    document.getElementById('gameTimer').textContent = `⏱️ ${m}:${s}`;
+  }, 1000);
+}
+
+function stopGameTimer() {
+  if(gameTimerInterval) clearInterval(gameTimerInterval);
+  document.getElementById('gameTimer').style.display = 'none';
+}
+
+function toggleQuickMusic() {
+  const chk = document.getElementById('cfgMusic');
+  chk.checked = !chk.checked;
+  toggleMusic(chk.checked);
+  document.getElementById('btnQuickMusic').classList.toggle('off', !chk.checked);
+}
+
+function toggleQuickSfx() {
+  const chk = document.getElementById('cfgSfxChk');
+  chk.checked = !chk.checked;
+  cfgSfxOn = chk.checked;
+  document.getElementById('btnQuickSfx').classList.toggle('off', !chk.checked);
+}
+
+function cycleFontSize() {
+  // Cicla entre 3 tamaños: Pequeño (80%), Normal (100%) y Grande (120%)
+  const sizes = [80, 100, 120];
+  let current = parseInt(localStorage.getItem('gk_fs') || '100');
+  let nextIdx = (sizes.indexOf(current) + 1) % sizes.length;
+  let next = sizes[nextIdx];
+  
+  changeFontSize(next);
+  const sl = document.getElementById('fontSizeSlider');
+  if(sl) sl.value = next;
+}
+
+/* ══ SURRENDER ══ */
+function confirmSurrender(){
+  if(!confirm('¿Rendirse y volver al lobby?')) return;
+  doSurrender();
+}
+
+function doSurrender(){
+  if(ws){ ws.close(); ws = null; }
+  stopBgMusic();
+  stopGameTimer();
+  // reset game state
+  myHand=[]; selectedCard=null; currentTurn=''; isMyTurn=false;
+  alivePlayers=[]; playedCards=[]; cpuHandCount=0;
+  document.getElementById('handCards').innerHTML = '';
+  document.getElementById('playedArea').querySelectorAll('.played-card').forEach(c=>c.remove());
+  document.getElementById('emptyMsg').style.display = 'block';
+  document.getElementById('historyLog').innerHTML = '';
+  document.getElementById('playersRow').innerHTML = '';
+  document.getElementById('cpuSide').classList.remove('show');
+  document.getElementById('waitingRoom').style.display = 'none';
+  document.getElementById('connectBtn').disabled = false;
+  document.getElementById('readyBtn').disabled = false;
+  document.getElementById('readyBtn').textContent = '✅ LISTO PARA JUGAR';
+  // hide all overlays
+  ['futureOverlay','insertOverlay','explodeOverlay','winnerOverlay'].forEach(id=>{
+    document.getElementById(id).classList.remove('show');
+  });
+  showScreen('lobby');
+}
+
+loadConfig();
+/* ══ ACERCA DEL 🐐 ══ */
+function openAbout() { document.getElementById('aboutOverlay').classList.add('show'); }
+function closeAbout() { document.getElementById('aboutOverlay').classList.remove('show'); }
+</script>
+</body>
+</html>
